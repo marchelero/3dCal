@@ -1,17 +1,35 @@
-# Sesión 2026-10-11 — Rediseño del onboarding / configuración inicial — PAUSADO en Fase 4
+# Sesión 2026-11-22 — Cierre de pendientes (docs, CHANGELOG, deuda)
 
-**Última sesión: 2026-10-11** — first-run rehecho como **una sola ruta
-`/setup`**: PageView de 6 páginas (idioma, tema+moneda, impresora obligatoria
-con presets, filamento obligatorio, margen+kWh, cierre), nav Atrás/Siguiente
-con semáforo, ticket preview colapsable, commit-on-navigate, paleta mate AA.
-**Fases 1–3 completas + validación con el dueño; Fase 4 (borrar /language,
-/onboarding, /initial-config + strings marketing + ~7 tests por arreglar +
-suite completa + build web) NO iniciada.** Analyze 0 issues. **Sin commit.**
+**Estado**: working tree **sin commit**. `flutter analyze` 0 issues ·
+`flutter test` **1041/1041** · `flutter build web` OK.
+
+- Detalle: `docs/sessions/2026-11-22_cierre-pendientes.md`.
+- Hecho: alias `effectiveTotal(...)` eliminado · `CHANGELOG [Unreleased]`
+  poblado · Fase 4 del onboarding marcada CERRADA (`4883af1`) · `PROJECT.md` y
+  `README.md` al día · `EmptyView` sin overflow a 1.5× (text_scale 6/6) · state
+  abandonado archivado · pack 587/0 y 21/0.
+- Pendiente: **commit + push** · `git stash drop` del `t3-only` (ya en HEAD) ·
+  Play Console/RevenueCat (externo).
+
+---
+
+# Sesión 2026-10-11 — Rediseño del onboarding / configuración inicial — CERRADO
+
+**Actualizado: 2026-11-22** — Fases 1–4 COMPLETADAS. El rediseño se commiteó en
+`4883af1` (2026-10-15). Queda **1 fix sin commit** del 2026-10-16 (scroll
+vertical en el paso de impresora ya no commitea) con test de regresión verde
+(suite setup **49/49**).
 
 - **PRD**: `docs/prds/2026-10-11_1045-redesign-onboarding-flow.prd.md` ·
   **Plan**: `docs/plans/2026-10-11_1553-redesign-onboarding-flow.plan.md` ·
-  **Estado flow**: `docs/state/plan-2026-10-11T19-34-40.json` (phase=3).
-- **Detalle + checklist Fase 4**: `docs/sessions/2026-10-11_onboarding-redesign.md`.
+  **Estado flow**: `docs/state/plan-2026-10-11T19-34-40.json` (phase=4,
+  completed=[0..4]).
+- **Cierre 2026-11-22**: docs refrescados, `CHANGELOG [Unreleased]` poblado,
+  alias `effectiveTotal(...)` eliminado (getter `CalculationListItem.effectiveTotal`).
+- **Pendiente**: commit del fix 2026-10-16 · `stash@{0}` "t3-only" (28-sep) ya
+  implementado en HEAD → descartable con verbo · checklist Play sandbox
+  (externo, 11 ítems).
+
 
 ## Sesión previa — 2026-10-10 — Vista de plan (Gratis/Pro) en Settings — CERRADO
 

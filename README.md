@@ -6,7 +6,7 @@ Stack: Flutter 3.47 · Dart 3.13 · drift 2.x (SQLite) · Riverpod 3.x · fl_cha
 
 ## Status
 
-**v0.6.0+13** en desarrollo activo (auditoría + hardening). `flutter analyze` 0 issues, `flutter test` 970/970.
+**v0.6.0+14** en desarrollo activo (auditoría + hardening). `flutter analyze` 0 issues, `flutter test` 1041/1041, `flutter build web` OK.
 
 Features:
 - Cotizacion express (1 material) y avanzado (multi-material), motor con `decimal` (nunca `double`).
@@ -120,7 +120,7 @@ lib/
     dashboard/                 # bar chart + stats
     entitlement/               # Pro: RevenueCat, paywall, revocacion
     legal/                     # privacy / terms
-    onboarding/                # initial config + idioma
+    onboarding/                # setup unificado `/setup` (6 pasos, gate impresora/filamento)
     settings/                  # page + notifier + domain
     splash/
   l10n/                        # AppStrings + es_bo/en_us/de_de/fr_fr/pt_br

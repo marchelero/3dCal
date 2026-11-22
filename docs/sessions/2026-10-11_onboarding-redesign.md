@@ -1,8 +1,8 @@
-# Sesión 2026-10-11 — Rediseño del onboarding / configuración inicial — PAUSADO en Fase 4
+# Sesión 2026-10-11 — Rediseño del onboarding / configuración inicial — CERRADO
 
-**Estado**: Fases 1–3 COMPLETADAS + múltiples ciclos de validación con el dueño.
-**Fase 4 (limpieza + suite verde) NO iniciada** (el dispatch se canceló: "PAREMOS ACA").
-**Sin commit en todo el proyecto.**
+**Estado (2026-11-22)**: Fases 1–4 COMPLETADAS. Commit del rediseño: `4883af1`
+(2026-10-15). Queda un solo fix sin commit (bug 2026-10-16, abajo) con test de
+regresión verde.
 
 ## Qué se construyó
 
@@ -64,19 +64,29 @@ botón Guardar; sin auto-persistencia en tap de preset).
 - `initial_config_stepper_test.dart` era la rojo de seguridad (intacto; se
   borra junto con el stepper en F4).
 
-## Pendiente al retomar (Fase 4)
+## Fase 4 — COMPLETADA
 
-1. Arreglar los ~7 tests desactualizados de setup (patrón arriba).
-2. Borrar `/language`, `/onboarding`, `/initial-config` del router
-   (`app_router.dart` imports ~L17-19 + GoRoutes ~L75-83) y las páginas
-   `language_selection_page.dart`, `onboarding_page.dart`,
-   `initial_config_page.dart` (grep de referencias antes).
-3. Borrar `profit_preview.dart` si queda huérfano.
-4. Bajas de strings marketing ×6 l10n (grep antes).
-5. Borrar tests viejos con tabla de migración de cobertura:
-   `language_selection_page_test`, `onboarding_flow_test`,
-   `initial_config_stepper_test`.
-6. Suite COMPLETA `flutter test` + `flutter build web` + `state.js complete`.
+- [x] Tests de setup puestos al día (patrón: commit al navegar o tocar Guardar).
+- [x] Rutas `/language`, `/onboarding`, `/initial-config` fuera de
+      `lib/core/router/app_router.dart`; páginas `language_selection_page.dart`,
+      `onboarding_page.dart`, `initial_config_page.dart` eliminadas.
+- [x] `profit_preview.dart` eliminado (huérfano).
+- [x] Strings marketing `onboardingTitle1..5/Desc1..5/onboardingStart` fuera de
+      l10n ×6 (verificado por grep: sin referencias).
+- [x] Tests viejos eliminados: `language_selection_page_test`,
+      `onboarding_flow_test`, `initial_config_stepper_test`.
+- [x] Suite completa + `flutter build web` + `state.js complete` (cierre
+      2026-11-22: suite setup 49/49 verde).
+
+## Fix posterior sin commit — bug 2026-10-16
+
+Un **scroll vertical** dentro del paso de impresora disparaba el commit y
+colapsaba el formulario a tarjeta. Causa: `NotificationListener` de
+`ScrollStartNotification` se disparaba al iniciar cualquier drag (el PageView
+reporta su único eje = horizontal). Solución: el commit vive solo en
+`_goToPage` (pills/Siguiente) y `_handlePageChanged` (swipe confirmado); se
+eliminó `_pendingSwipeCommit`. Test de regresión en `setup_flow_test.dart`.
+
 
 ## Reglas del proyecto (recordatorio)
 

@@ -604,5 +604,53 @@ void main() {
       expect(find.text(EsBO.setupFilamentTitle), findsOneWidget);
       expect(container.read(printersNotifierProvider).value, hasLength(1));
     });
+
+    testWidgets('bug 2026-10-16: scroll VERTICAL en la página impresora NO '
+        'dispara commit — el form no debe colapsar a tarjeta al tocar la '
+        'sección "Otros datos"', (tester) async {
+      final container = await _pumpSetup(tester, router: _buildTestRouter());
+      await _swipePage(tester, -900); // 0 → 1
+      await _swipePage(tester, -900); // 1 → 2 (paso impresora)
+      await tester.pumpAndSettle();
+
+      // Form completo vía preset (marca+modelo+watts válidos), sin tocar
+      // "Guardar" — como el usuario del reporte (A1 Combo).
+      await tester.tap(
+        find.byKey(const ValueKey('setup-printer-preset-Bambu Lab-A1 Combo')),
+      );
+      await tester.pumpAndSettle();
+
+      // Micro-drag VERTICAL: arranca en la zona de títulos (no sobre los
+      // campos) para que el gesto lo tome el scroll de la página, no un
+      // campo de texto. Eje vertical = NO debe commitear.
+      final pageArea = find.byType(PageView);
+      final origin = tester.getCenter(pageArea) + const Offset(0, -260);
+      await tester.dragFrom(origin, const Offset(0, -40));
+      await tester.pumpAndSettle();
+
+      // Sin commit: el form sigue visible y la DB vacía.
+      expect(
+        container.read(printersNotifierProvider).value,
+        isEmpty,
+        reason: 'un scroll vertical NO debe persistir la impresora',
+      );
+      expect(
+        find.byKey(const ValueKey('setup-printer-extra')),
+        findsOneWidget,
+        reason: 'el form "Personalizada" lleno por el preset sigue visible',
+      );
+      expect(
+        find.byKey(const ValueKey('setup-printer-saved-card')),
+        findsNothing,
+        reason: 'NO debe colapsar a la tarjeta saved sin navegar',
+      );
+
+      // Navegar SÍ commitea (red de seguridad intacta).
+      await tester.tap(find.byKey(const ValueKey('setup-nav-next')));
+      await _pumpUntilText(tester, EsBO.configPrinterSaved);
+      await _pumpPastSnackBars(tester);
+      await tester.pumpAndSettle();
+      expect(container.read(printersNotifierProvider).value, hasLength(1));
+    });
   });
 }

@@ -451,7 +451,7 @@ void main() {
         final items = container.read(calculationsNotifierProvider).value!;
         final total = items.fold<Decimal>(
           Decimal.zero,
-          (acc, c) => acc + effectiveTotal(c),
+          (acc, c) => acc + c.effectiveTotal,
         );
 
         expect(items, hasLength(3));
@@ -480,8 +480,8 @@ void main() {
         final lote = items.singleWhere((c) => c.pieceName == 'Lote');
         final cero = items.singleWhere((c) => c.pieceName == 'Cero');
 
-        expect(effectiveTotal(lote), Decimal.parse('50.00'));
-        expect(effectiveTotal(cero), Decimal.parse('12.50'));
+        expect(lote.effectiveTotal, Decimal.parse('50.00'));
+        expect(cero.effectiveTotal, Decimal.parse('12.50'));
       },
     );
   });

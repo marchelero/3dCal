@@ -6,6 +6,48 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- **Onboarding `/setup` unificado**: reemplaza el first-run de 9 pantallas
+  (`/language`, 5 slides de marketing, stepper `/initial-config`) por una sola
+  ruta con PageView de 6 pasos (idioma, estilo+moneda, impresora, filamento,
+  ganancia+costos, cierre), barra Atrás/Siguiente con semáforo, ticket preview
+  colapsable, commit-on-navigate y gate de obligatoriedad para impresora y
+  filamento. Strings en los 5 idiomas.
+- **Vista de plan en Settings**: fila compacta Free/Pro que abre un bottom
+  sheet comparador con CTA, en los 5 idiomas.
+- **Tarjeta de encabezado estándar** reutilizable y vistas de configuración de
+  impresión reutilizadas por los formularios in-app.
+- **Nueva cotización (`/calculator/new`)**: abre el calculador con formulario
+  vacío y descarta el draft (evita restaurar un borrador fantasma).
+- **Borrar datos locales** (`LocalDataWipeService`) con confirmación en
+  Settings.
+- **CI en pull requests**: analyze + test + build web sin secretos.
+- **Tests de migración** v1/v2/v3 → v17 y cobertura de `textScaleFactor`.
+
+### Changed
+- Upgrades de stack: drift **2.35.2** (+ drift_dev 2.35.1), sqlite3 **3.7.0**,
+  flutter_riverpod **3.4.3**, riverpod_generator 4.0.9, riverpod_lint 3.1.9;
+  `drift_worker.js`/`sqlite3.wasm` refrescados.
+- Manifest PWA con descripción y colores de identidad de 3dCalc.
+- URLs legales reales (Google Sites) y `*.jks` fuera de Git;
+  `sqlite3_flutter_libs` pasa a dependencia transitiva.
+- README aclara que la compra Pro es solo Android (Google Play).
+
+### Fixed
+- **F5**: la amortización deja de sumarse al costo y a los reportes
+  (`coreBase` = material + electricidad).
+- **Bug 2026-10-16**: un scroll vertical en el paso de impresora ya no dispara
+  el commit ni colapsa el formulario a tarjeta; el commit ocurre solo al
+  navegar (Siguiente/swipe confirmado) o con Guardar.
+- Remediación AC-001..AC-014: tope de cantidad, validación de gramos precios,
+  identidad del borrador parcial (`partialId`), copy de filamento requerido y
+  backup no cifrado, ayuda de moneda sin conversión.
+- Eliminado el alias `effectiveTotal(...)` (se usa el getter
+  `CalculationListItem.effectiveTotal`).
+- **`EmptyView` a text-scale 1.5×**: la columna desbordaba 1 px en historial
+  vacío y paywall; ahora usa `SingleChildScrollView` (suite `text_scale_test`
+  6/6).
+
 ## [0.6.0] - 2026-10-01
 
 ### Added

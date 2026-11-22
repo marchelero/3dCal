@@ -25,7 +25,7 @@
 
 ## Conventions
 - Idiomas: espanol en UI, comentarios tecnicos en espanol. Codigo (variables, funciones) en ingles.
-- Estilo: dart format + dart analyze. line_length 100.
+- Estilo: dart format + dart analyze. line_length 80 (NO usar --line-length 100).
 - Commits: conventional commits (feat, fix, refactor, docs, test, chore, perf).
 - Branching: main estable, feature/xxx para trabajo.
 - Estructura: feature-first (ver Directorio).
@@ -51,7 +51,7 @@ lib/
     dashboard/                 # chart ganancias reales vs cotizadas
     entitlement/               # Pro: RevenueCat, paywall, revocacion
     legal/                     # privacy / terms
-    onboarding/                # initial config + idioma
+    onboarding/                # setup unificado `/setup` (6 pasos, gate impresora/filamento)
     settings/                  # params globales
     splash/
   l10n/                        # AppStrings + es_bo/en_us/de_de/fr_fr/pt_br
@@ -65,7 +65,7 @@ docs/
 ```
 
 ## License
-unspecified (a definir por el usuario — sugerir MIT para codigo abierto)
+MIT (ver `LICENSE`) — heredada del proyecto del usuario.
 
 ## Non-Negotiables
 - **No backend**: 100% local. Cero red. Cero auth. Privacidad absoluta.
@@ -79,7 +79,7 @@ unspecified (a definir por el usuario — sugerir MIT para codigo abierto)
   siempre va por Riverpod; el flicker de UI local no. (BUG-006)
 - **Regla del 95%**: modo Express visible por defecto (3 inputs).
 - **No cloud sync**: cualquier feature de sync es out of scope MVP.
-- **License**: inherited from user project (no embedded license in starter)
+- **License**: MIT (ver `LICENSE`).
 
 ## Architecture Notes
 ```

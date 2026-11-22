@@ -1,7 +1,6 @@
 // ignore_for_file: public_member_api_docs
 import 'dart:async';
 
-import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart' show DateTimeRange;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -27,12 +26,6 @@ class HistoryCapReachedException implements Exception {
       'HistoryCapReachedException: $currentCount/$cap cotizaciones. '
       'Upgrade a Pro para historial ilimitado.';
 }
-
-/// Alias de compatibilidad: delega al getter [CalculationListItem.effectiveTotal].
-///
-/// TODO(deprecacion): migrar call-sites restantes al getter. El alias se
-/// mantiene para no romper imports que usan la funcion top-level.
-Decimal effectiveTotal(CalculationListItem c) => c.effectiveTotal;
 
 /// Notifier reactivo para la lista de cotizaciones con search/filter/sort.
 ///

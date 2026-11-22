@@ -41,10 +41,13 @@ import 'steps/welcome_language_step.dart';
 ///
 /// **Borradores sin auto-guard (cambio 2026-10-11)**: los formularios de
 /// impresora/presets (página 2) y filamento (página 3) se persisten SOLO
-/// al navegar: `_goToPage` hace `commitDraft()` del paso que se deja (con
-/// await, antes del gate, para que "Siguiente" registre y luego pase) y un
-/// `NotificationListener` con `ScrollStartNotification` (`dragDetails !=
-/// null`) lo hace al arrancar un swipe del usuario.
+/// al navegar: `_goToPage` (pills / "Siguiente") y `_handlePageChanged`
+/// (swipe, al confirmarse el cambio de página) hacen `commitDraft()` del
+/// paso que se deja, con await ANTES de evaluar el gate. El commit NO vive
+/// en un `NotificationListener` de `ScrollStart`: ese se disparaba al
+/// arrancar cualquier drag (incluso vertical que no pagina, porque el
+/// PageView reporta su único eje = horizontal) y colapsaba el form a
+/// tarjeta al tocarlo (bug 2026-10-16).
 ///
 /// **Gate de obligatoriedad (cambio de alcance 2026-10-11)**: impresora
 /// (página 2) y filamento (página 3) son obligatorios — sin impresora
@@ -74,14 +77,6 @@ class _SetupFlowPageState extends ConsumerState<SetupFlowPage> {
   // BUG-006: el índice de página es estado UI local efímero (no es estado de
   // negocio); setState está permitido bajo la excepción documentada.
   int _currentPage = 0;
-
-  /// MED-3 (auditoría 2026-10-14): Future del commit-on-swipe en curso.
-  /// El gesto lo dispara fire-and-forget (no se bloquea el drag), pero el
-  /// container conserva el Future para poder esperarlo en [onPageChanged]
-  /// antes de evaluar el gate — sin esto el create corre en background y
-  /// el gate comparaba contra el provider aún vacío → snap-back + hint
-  /// engañoso aunque el form estuviera completo.
-  Future<void>? _pendingSwipeCommit;
 
   /// Colores por página. Single source of truth en
   /// [AppTheme.onboardingSlideColors] (AA 4.5:1 con texto blanco).
@@ -124,9 +119,8 @@ class _SetupFlowPageState extends ConsumerState<SetupFlowPage> {
     if (!_pageCtrl.hasClients) return;
     if (index != _currentPage) {
       // `currentState` es null si el step no está montado — siempre `?.`.
-      // commitDraft también espera un commit fire-and-forget en curso
-      // (MED-3: swipe + "Siguiente" rápido), así que el await de abajo
-      // cubre ambos caminos antes de evaluar el gate.
+      // El commit se AWAITA antes del gate para que "Siguiente" registre y
+      // luego evalúe contra el provider ya actualizado.
       if (_currentPage == 2) await _printerKey.currentState?.commitDraft();
       if (_currentPage == 3) await _filamentKey.currentState?.commitDraft();
       if (!mounted) return;
@@ -142,20 +136,17 @@ class _SetupFlowPageState extends ConsumerState<SetupFlowPage> {
     );
   }
 
-  /// MED-3: handler de cambio de página (swipe/pills). Espera el commit
-  /// fire-and-forget del swipe pendiente (si lo hay) ANTES de evaluar el
-  /// gate: el create es async (drift) y sin este await el gate comparaba
-  /// contra el provider aún vacío y rebotaba el swipe con un hint
-  /// engañoso. Decisión: await directo del Future del commit (un solo
-  /// INSERT/UPDATE) en lugar de poll/retry post-frame — el costo es el de
-  /// la escritura y el resultado es determinista.
+  /// handler de cambio de página (swipe/pills). Al confirmarse el cambio se
+  /// hace commit del borrador del paso que se DEJA (el swipe no pasa por
+  /// [_goToPage], así que ese es su único punto de persistencia) y se AWAITA
+  /// ANTES de evaluar el gate: el create es async (drift) y sin este await
+  /// el gate comparaba contra el provider aún vacío y rebotaba el swipe con
+  /// un hint engañoso aunque el form estuviera completo (MED-3).
   Future<void> _handlePageChanged(int i) async {
-    final pending = _pendingSwipeCommit;
-    if (pending != null) {
-      _pendingSwipeCommit = null;
-      await pending;
-      if (!mounted) return;
-    }
+    // `currentState` es null si el step no está montado — siempre `?.`.
+    if (_currentPage == 2) await _printerKey.currentState?.commitDraft();
+    if (_currentPage == 3) await _filamentKey.currentState?.commitDraft();
+    if (!mounted) return;
     // Gate de obligatoriedad: un swipe que cruce el límite (impresora/
     // filamento sin registrar) rebota a la página actual + SnackBar hint.
     // Retroceso siempre OK.
@@ -294,27 +285,19 @@ class _SetupFlowPageState extends ConsumerState<SetupFlowPage> {
                 ),
                 Expanded(
                   child: NotificationListener<ScrollNotification>(
-                    // Arranque de swipe del usuario (dragDetails != null):
-                    // commit del borrador de la página actual. El commit es
-                    // fire-and-forget (el gesto continúa) pero su Future se
-                    // guarda en [_pendingSwipeCommit] para que
-                    // [onPageChanged] lo espere antes de evaluar el gate
-                    // (MED-3).
-                    onNotification: (notification) {
-                      if (notification is ScrollStartNotification &&
-                          notification.dragDetails != null) {
-                        // `currentState` es null si el step no está montado.
-                        if (_currentPage == 2) {
-                          _pendingSwipeCommit = _printerKey.currentState
-                              ?.commitDraft();
-                        }
-                        if (_currentPage == 3) {
-                          _pendingSwipeCommit = _filamentKey.currentState
-                              ?.commitDraft();
-                        }
-                      }
-                      return false;
-                    },
+                    // El commit del borrador al SWIPE vive en
+                    // [_handlePageChanged] (onPageChanged), no aquí: un
+                    // ScrollStartNotification con dragDetails != null se
+                    // dispara al arrancar CUALQUIER drag — incluso uno
+                    // vertical que no pagina (bug 2026-10-16: el PageView
+                    // reporta axis=horizontal aunque el gesto sea vertical,
+                    // porque es su único eje de scroll; filtrar por eje no
+                    // bastaba). Commitear en el arranque del gesto hacía
+                    // que el form completo se persistiera al tocar la
+                    // sección "Otros datos" y el form colapsara a tarjeta
+                    // saved sin que el usuario editara ni navegará. Ahora
+                    // solo se commitea al confirmarse un cambio de página.
+                    onNotification: (notification) => false,
                     child: PageView(
                       controller: _pageCtrl,
                       onPageChanged: _handlePageChanged,
