@@ -130,6 +130,7 @@ class _FilamentFormPageState extends ConsumerState<FilamentFormPage> {
     final brand = _brandCtrl.text.trim();
     final priceStr = _priceCtrl.text.trim().replaceAll(',', '.');
     final gramsStr = _gramsCtrl.text.trim().replaceAll(',', '.');
+    Filament? created;
     try {
       if (_isEdit) {
         await notifier.updateFilament(
@@ -143,7 +144,7 @@ class _FilamentFormPageState extends ConsumerState<FilamentFormPage> {
           updateColor: true,
         );
       } else {
-        await notifier.create(
+        created = await notifier.create(
           name: name,
           brand: brand.isEmpty ? null : brand,
           pricePerBobbin: Decimal.parse(priceStr),
@@ -155,8 +156,11 @@ class _FilamentFormPageState extends ConsumerState<FilamentFormPage> {
       if (mounted) {
         if (widget.onSaved != null) {
           widget.onSaved!.call();
-        } else {
+        } else if (_isEdit) {
           context.pop();
+        } else {
+          // Devuelve el filamento recién creado al selector del cotizador.
+          context.pop(created);
         }
       }
     } catch (e) {

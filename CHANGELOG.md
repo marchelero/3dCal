@@ -6,6 +6,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-09
+
 ### Added
 - **Onboarding `/setup` unificado**: reemplaza el first-run de 9 pantallas
   (`/language`, 5 slides de marketing, stepper `/initial-config`) por una sola
@@ -34,6 +36,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 - README aclara que la compra Pro es solo Android (Google Play).
 
 ### Fixed
+- **Selector de filamento**: al crear un filamento nuevo desde el cotizador,
+  al guardar se carga automáticamente en la cotización (modo Express y
+  Avanzado), sin volver a abrir el selector ni repetir la selección.
 - **F5**: la amortización deja de sumarse al costo y a los reportes
   (`coreBase` = material + electricidad).
 - **Bug 2026-10-16**: un scroll vertical en el paso de impresora ya no dispara

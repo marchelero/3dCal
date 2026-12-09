@@ -31,8 +31,11 @@ class FilamentsNotifier extends AsyncNotifier<List<Filament>> {
     });
   }
 
-  /// Crea un filamento y recarga la lista.
-  Future<void> create({
+  /// Crea un filamento, recarga la lista y devuelve el filamento creado.
+  ///
+  /// El retorno permite que el formulario abierto desde el selector del
+  /// cotizador devuelva la fila recién creada y se cargue automáticamente.
+  Future<Filament> create({
     required String name,
     String? brand,
     required Decimal pricePerBobbin,
@@ -41,7 +44,7 @@ class FilamentsNotifier extends AsyncNotifier<List<Filament>> {
     String? color,
   }) async {
     final repo = ref.read(filamentRepositoryProvider);
-    await repo.create(
+    final id = await repo.create(
       name: name,
       brand: brand,
       pricePerBobbin: pricePerBobbin,
@@ -49,7 +52,9 @@ class FilamentsNotifier extends AsyncNotifier<List<Filament>> {
       asDefault: asDefault,
       color: color,
     );
-    await _reload();
+    final fresh = await repo.listAll();
+    state = AsyncValue.data(fresh);
+    return fresh.firstWhere((f) => f.id == id);
   }
 
   /// Actualiza un filamento. Si [asDefault] es `true`, desmarca los demas.

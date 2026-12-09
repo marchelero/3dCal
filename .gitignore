@@ -142,3 +142,8 @@ docs/instincts/*.json
 # Legacy singular-path symlinks (removed; opencode >=1.14 usa .opencode/agents/ y .agents/skills/ nativo)
 /.opencode/agent
 /.opencode/skill
+
+# Generated memory digest (rebuilt by /session-start and /session-end)
+docs/memory/DIGEST.md
+# Python bytecode (skill scripts)
+__pycache__/

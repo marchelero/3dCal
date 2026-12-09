@@ -35,12 +35,12 @@ Future<Filament?> showFilamentSelectorDialog(
   BuildContext context,
   WidgetRef ref, {
   required List<Filament> filaments,
-}) {
+}) async {
   final sym = ref.read(selectedCurrencyProvider).symbol;
   final isPro = ref.read(isProProvider);
   final atLimit = !isPro && filaments.length >= kFreeFilamentLimit;
 
-  return showSelectorDialog<Filament>(
+  final selected = await showSelectorDialog<Filament>(
     context: context,
     title: EsBO.calcSelectFilament,
     searchHint: EsBO.calcSearchFilament,
@@ -109,12 +109,31 @@ Future<Filament?> showFilamentSelectorDialog(
             title: Text(EsBO.commonCreateNew),
             subtitle: Text(EsBO.commonAddToCatalog),
             onTap: () {
-              Navigator.of(context).pop(); // cerrar dialog
-              context.push('/settings/filaments/new');
+              // Cierra el selector con un centinela y deja que el formulario
+              // se abra afuera del dialog. Al guardar, el form devuelve el
+              // filamento creado y se carga directo en la cotización.
+              Navigator.of(context).pop(_createFilamentAction);
             },
           ),
   );
+
+  if (!context.mounted) return null;
+  if (identical(selected, _createFilamentAction)) {
+    return context.push<Filament>('/settings/filaments/new');
+  }
+  return selected;
 }
+
+/// Resultado interno del selector para distinguir "crear nuevo" de una
+/// selección real. Nunca se persiste ni se muestra.
+final Filament _createFilamentAction = Filament(
+  id: -1,
+  name: '__create_filament__',
+  pricePerBobbin: 0,
+  gramsPerBobbin: 0,
+  isDefault: false,
+  createdAt: DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+);
 
 /// Hint sutil cuando el usuario Free alcanza el límite del catálogo.
 class _FreeLimitHint extends StatelessWidget {

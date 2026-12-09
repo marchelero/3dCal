@@ -51,14 +51,16 @@ void main() {
   });
 
   group('FilamentsNotifier.create', () {
-    test('inserta y la lista tiene 1 elemento', () async {
+    test('inserta y devuelve el filamento creado', () async {
       final n = container.read(filamentsNotifierProvider.notifier);
       await container.read(filamentsNotifierProvider.future); // build
 
-      await n.create(
+      final created = await n.create(
         name: 'PLA',
+        brand: 'Bambu Lab',
         pricePerBobbin: Decimal.parse('150'),
         gramsPerBobbin: Decimal.parse('1000'),
+        color: '#1E88E5',
       );
 
       final list = await container.read(filamentsNotifierProvider.future);
@@ -67,6 +69,10 @@ void main() {
       expect(list.first.pricePerBobbin, 150.0);
       expect(list.first.gramsPerBobbin, 1000.0);
       expect(list.first.isDefault, isFalse);
+      expect(created.id, list.first.id);
+      expect(created.name, 'PLA');
+      expect(created.brand, 'Bambu Lab');
+      expect(created.color, '#1E88E5');
     });
 
     test('asDefault=true al crear desmarca otros existentes', () async {

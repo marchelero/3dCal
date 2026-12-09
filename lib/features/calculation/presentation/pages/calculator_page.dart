@@ -1993,6 +1993,7 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
                   return SizeTransition(
                     sizeFactor: animation,
                     child: MaterialRowTile(
+                      key: ObjectKey(_materialCtrls[index]),
                       index: index,
                       labelCtrl: _materialCtrls[index].label,
                       weightCtrl: _materialCtrls[index].weight,
